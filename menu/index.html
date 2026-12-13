@@ -44,6 +44,12 @@
     <span>Pecahkan balon, susun kata</span>
     <span class="score" id="balon"></span>
   </a>
+  <a href="/lab-warna/" style="background:#f3e8ff">
+    <span class="icon">🧪</span>
+    <span class="name">Lab Warna</span>
+    <span>Campur ramuan, hidupkan gambar</span>
+    <span class="score" id="lab"></span>
+  </a>
 </main>
 <script>
   function read(key, fallback) {
@@ -57,6 +63,8 @@
     document.getElementById("roket").textContent = `⭐ ${roket} / 27`;
     const balon = Object.values(read("balon-huruf-bintang", {})).reduce((a, b) => a + b, 0);
     document.getElementById("balon").textContent = `⭐ ${balon} / 27`;
+    const lab = Object.values(read("lab-warna-bintang", {})).reduce((a, b) => a + b, 0);
+    document.getElementById("lab").textContent = `⭐ ${lab} / 27`;
     document.getElementById("hewan").textContent = `🐾 ${read("kuas-ajaib-selesai", []).length} / 9`;
   });
 </script>
