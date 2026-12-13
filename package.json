@@ -1,0 +1,8 @@
+{
+  "name": "games",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs && python3 -m http.server 3002 --directory dist"
+  }
+}

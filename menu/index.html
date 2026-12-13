@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taman Bermain Warna</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #eaf4ff; color: #27304a; font-family: ui-rounded, "Nunito", "Comic Sans MS", system-ui, sans-serif; }
+  main { max-width: 560px; min-height: 100dvh; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; justify-content: center; gap: 20px; text-align: center; }
+  h1 { font-size: 2rem; }
+  a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 22px 16px; border: 4px solid #27304a; border-radius: 26px; box-shadow: 0 7px 0 #27304a; color: inherit; text-decoration: none; transition: transform .1s, box-shadow .1s; }
+  a:active { transform: translateY(5px); box-shadow: 0 2px 0 #27304a; }
+  a:focus-visible { outline: 4px solid #3b82f6; outline-offset: 4px; }
+  .icon { font-size: 4rem; }
+  .name { font-size: 1.6rem; font-weight: 800; }
+  .score { font-weight: 700; margin-top: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🌈 Taman Bermain Warna</h1>
+  <a href="/warna-ceria/" style="background:#fff3d6">
+    <span class="icon">🎨</span>
+    <span class="name">Warna Ceria</span>
+    <span>Warnai sesuai nomor</span>
+    <span class="score" id="bintang"></span>
+  </a>
+  <a href="/kuas-ajaib/" style="background:#e4f7ee">
+    <span class="icon">🖌️</span>
+    <span class="name">Kuas Ajaib</span>
+    <span>Gosok dan bangunkan hewan</span>
+    <span class="score" id="hewan"></span>
+  </a>
+  <a href="/roket-hitung/" style="background:#ece9ff">
+    <span class="icon">🚀</span>
+    <span class="name">Roket Hitung</span>
+    <span>Mewarnai sambil berhitung</span>
+    <span class="score" id="roket"></span>
+  </a>
+  <a href="/balon-huruf/" style="background:#dff1ff">
+    <span class="icon">🎈</span>
+    <span class="name">Balon Huruf</span>
+    <span>Pecahkan balon, susun kata</span>
+    <span class="score" id="balon"></span>
+  </a>
+</main>
+<script>
+  function read(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
+  }
+  // Diperbarui juga saat kembali lewat tombol "back" browser.
+  addEventListener("pageshow", () => {
+    const stars = Object.values(read("warna-ceria-bintang", {})).reduce((a, b) => a + b, 0);
+    document.getElementById("bintang").textContent = `⭐ ${stars} / 27`;
+    const roket = Object.values(read("roket-hitung-bintang", {})).reduce((a, b) => a + b, 0);
+    document.getElementById("roket").textContent = `⭐ ${roket} / 27`;
+    const balon = Object.values(read("balon-huruf-bintang", {})).reduce((a, b) => a + b, 0);
+    document.getElementById("balon").textContent = `⭐ ${balon} / 27`;
+    document.getElementById("hewan").textContent = `🐾 ${read("kuas-ajaib-selesai", []).length} / 9`;
+  });
+</script>
+</body>
+</html>

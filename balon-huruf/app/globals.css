@@ -1,0 +1,137 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #dff1ff;
+  color: #27304a;
+  font-family: ui-rounded, "Nunito", "Comic Sans MS", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+button:disabled { opacity: 0.45; cursor: default; }
+button:focus-visible { outline: 4px solid #3b82f6; outline-offset: 2px; }
+
+.screen {
+  max-width: 560px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.title { font-size: 2.2rem; }
+.total { font-size: 1.2rem; font-weight: 700; }
+section { width: 100%; }
+section h2 { margin-bottom: 8px; font-size: 1.1rem; }
+.levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+.level {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 4px;
+  background: #fff;
+  border: 3px solid #27304a;
+  border-radius: 18px;
+  box-shadow: 0 5px 0 #27304a;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.emoji { font-size: 2.2rem; }
+.stars { color: #f59e0b; font-size: 1.1rem; }
+
+.bar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 1.15rem; }
+
+.btn {
+  padding: 10px 16px;
+  background: #fff;
+  border: 3px solid #27304a;
+  border-radius: 999px;
+  box-shadow: 0 4px 0 #27304a;
+  font-weight: 700;
+}
+.btn.primary { background: #4ade80; }
+
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.win { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.big { font-size: 1.8rem; font-weight: 800; }
+.huge { font-size: 7rem; animation: cheer 0.8s ease-in-out 3; }
+.home { align-self: flex-start; color: inherit; text-decoration: none; }
+
+.clue { display: flex; align-items: center; gap: 16px; font-weight: 700; }
+.picture-word { font-size: 3.5rem; line-height: 1; }
+
+.slots { display: flex; justify-content: center; gap: 6px; width: 100%; }
+.slot {
+  width: min(48px, calc((100% - (var(--letters) - 1) * 6px) / var(--letters)));
+  height: 56px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 3px solid #27304a;
+  border-radius: 12px;
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: #b6bfd4;
+}
+.slot.now { box-shadow: 0 0 0 4px #facc15; }
+.slot.full { background: #bbf7d0; color: #27304a; }
+
+.sky {
+  position: relative;
+  width: 100%;
+  height: 52dvh;
+  min-height: 300px;
+  overflow: hidden;
+  border: 4px solid #27304a;
+  border-radius: 20px;
+  background: linear-gradient(#7cc8ff, #e8f7ff);
+  container-type: size;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lane {
+  position: absolute;
+  top: 0;
+  display: flex;
+  justify-content: center;
+  animation: rise linear infinite both;
+  pointer-events: none;
+}
+.balloon {
+  pointer-events: auto;
+  position: relative;
+  width: min(86%, 76px);
+  height: 92px;
+  border: 3px solid #27304a;
+  border-radius: 50% 50% 48% 48%;
+  font-size: 2rem;
+  font-weight: 900;
+  text-shadow: 0 0 4px #fff, 0 0 4px #fff, 0 0 4px #fff;
+  touch-action: manipulation;
+}
+.balloon::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 26px; background: #27304a; }
+.balloon.wrong { animation: shake 0.45s; }
+
+/* Mulai tepat di tepi bawah, keluar lewat atas, lalu muncul lagi. */
+@keyframes rise {
+  from { transform: translateY(calc(100cqh - 30px)); }
+  to { transform: translateY(-125px); }
+}
+@keyframes shake {
+  25% { transform: translateX(-8px) rotate(-6deg); }
+  75% { transform: translateX(8px) rotate(6deg); }
+}
+@keyframes cheer {
+  30% { transform: scale(1.15) rotate(-6deg); }
+  70% { transform: scale(1.15) rotate(6deg); }
+}
+/* Balon tetap naik saat "Kurangi gerakan" aktif karena itu inti permainannya;
+   hanya animasi hiasan yang dimatikan. */
+@media (prefers-reduced-motion: reduce) {
+  .huge { animation: none; }
+}
