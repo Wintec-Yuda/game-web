@@ -1,4 +1,4 @@
-import type { Doll } from "./doll";
+import { normalize, type Doll } from "./doll";
 
 const DOLLS = "dunia-boneka-kotak";
 const STARS = "dunia-boneka-misi";
@@ -20,7 +20,7 @@ function write(key: string, value: unknown) {
   }
 }
 
-export const loadDolls = () => read<Doll[]>(DOLLS, []);
+export const loadDolls = () => read<Parameters<typeof normalize>[0][]>(DOLLS, []).map((d) => normalize(d));
 export const saveDolls = (dolls: Doll[]) => write(DOLLS, dolls);
 /** Bintang per nomor misi (mulai dari 0). */
 export const loadStars = () => read<Record<number, number>>(STARS, {});

@@ -143,3 +143,9 @@ h3 { font-size: 1rem; margin: 8px 0 4px; }
   .box { grid-template-columns: repeat(3, 1fr); }
   .preview .doll-svg { height: 220px; }
 }
+.genders { display: flex; gap: 6px; }
+.gender { flex: 1; padding: 8px 4px; background: #fff; border: 3px solid #27304a; border-radius: 12px; font-weight: 800; font-size: 0.85rem; }
+.gender.on { background: #fde047; }
+.style .doll-svg { height: 72px; }
+.styles { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+.style .doll-svg { height: 100px; }

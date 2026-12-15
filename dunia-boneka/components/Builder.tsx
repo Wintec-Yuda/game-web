@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import {
-  EYES, HAIRS, HAIR_COLORS, HATS, LABEL, MOUTHS, OUTFITS, OUTFIT_COLORS, PATTERNS, SKINS,
-  randomDoll, type Doll,
+  BACKS, BROWS, COLORS, EYES, FACES, GLASSES, HAIRS, HAIR_COLORS, HATS, LABEL, MOUTHS, NECKS,
+  OUTFITS, OUTFITS_FOR, PATTERNS, SHOES, SHOE_COLORS, SKINS, randomDoll, type Doll, type Gender,
 } from "@/lib/doll";
 import { play } from "@/lib/sound";
 import { DollSvg } from "./DollArt";
@@ -14,11 +14,10 @@ const TABS = [
   ["rambut", "💇 Rambut"],
   ["baju", "👗 Baju"],
   ["topi", "🎩 Topi"],
+  ["aksesori", "🎀 Aksesori"],
   ["sepatu", "👟 Sepatu"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
-
-const SHOES = ["#27304a", "#ef4444", "#6b3f1f", "#f472b6", "#38bdf8", "#facc15"];
 
 interface Props {
   initial: Doll;
@@ -44,7 +43,7 @@ export default function Builder({ initial, onSave, onBack }: Props) {
     play("pilih");
   };
 
-  /** Deretan pilihan gaya, tiap tombol menampilkan boneka dengan pilihan itu. */
+  /** Deretan pilihan; tiap tombol menampilkan boneka dengan pilihan itu. */
   function Styles<K extends keyof Doll>({ field, options, zoom = "head" }: { field: K; options: readonly Doll[K][]; zoom?: "head" | "full" }) {
     return (
       <div className="styles">
@@ -55,13 +54,15 @@ export default function Builder({ initial, onSave, onBack }: Props) {
             aria-pressed={doll[field] === option}
             onClick={() => set({ [field]: option } as Partial<Doll>)}
           >
-            <DollSvg doll={{ ...doll, [field]: option }} zoom={zoom} label={LABEL[String(option)]} />
+            <DollSvg doll={{ ...doll, ...(field === "hair" ? { hat: "none" as const } : {}), [field]: option }} zoom={zoom} label={LABEL[String(option)]} />
             <span>{LABEL[String(option)]}</span>
           </button>
         ))}
       </div>
     );
   }
+
+  const outfits = [...OUTFITS_FOR[doll.gender], ...OUTFITS.filter((o) => !OUTFITS_FOR[doll.gender].includes(o))];
 
   return (
     <main className="screen">
@@ -74,11 +75,18 @@ export default function Builder({ initial, onSave, onBack }: Props) {
       <div className="stage">
         <div className="preview"><DollSvg doll={doll} /></div>
         <div className="side">
+          <div className="genders" role="group" aria-label="Jenis boneka">
+            {(["perempuan", "laki"] as Gender[]).map((g) => (
+              <button key={g} className={`gender${doll.gender === g ? " on" : ""}`} aria-pressed={doll.gender === g} onClick={() => { setDoll(randomDoll(g, doll.name)); setDoll((d) => ({ ...d, id: doll.id })); play("benar"); }}>
+                {g === "perempuan" ? "👧" : "👦"} {LABEL[g]}
+              </button>
+            ))}
+          </div>
           <label className="name-field">
             Nama
             <input value={doll.name} maxLength={12} onChange={(e) => setDoll({ ...doll, name: e.target.value })} />
           </label>
-          <button className="btn" onClick={() => { setDoll({ ...randomDoll(doll.name), id: doll.id }); play("benar"); }}>🎲 Acak</button>
+          <button className="btn" onClick={() => { setDoll({ ...randomDoll(doll.gender, doll.name), id: doll.id }); play("benar"); }}>🎲 Acak</button>
         </div>
       </div>
 
@@ -95,9 +103,14 @@ export default function Builder({ initial, onSave, onBack }: Props) {
             <Colors list={SKINS} value={doll.skin} onPick={(skin) => set({ skin })} label="Kulit" />
             <h3>Mata</h3>
             <Styles field="eyes" options={EYES} />
+            <h3>Alis</h3>
+            <Styles field="brows" options={BROWS} />
             <h3>Mulut</h3>
             <Styles field="mouth" options={MOUTHS} />
-            <label className="check"><input type="checkbox" checked={doll.glasses} onChange={(e) => set({ glasses: e.target.checked })} /> 👓 Kacamata</label>
+            <h3>Hiasan wajah</h3>
+            <Styles field="face" options={FACES} />
+            <h3>Kacamata</h3>
+            <Styles field="glasses" options={GLASSES} />
           </>
         )}
         {tab === "rambut" && (
@@ -111,9 +124,11 @@ export default function Builder({ initial, onSave, onBack }: Props) {
         {tab === "baju" && (
           <>
             <h3>Model</h3>
-            <Styles field="outfit" options={OUTFITS} zoom="full" />
+            <Styles field="outfit" options={outfits} zoom="full" />
             <h3>Warna baju</h3>
-            <Colors list={OUTFIT_COLORS} value={doll.outfitColor} onPick={(outfitColor) => set({ outfitColor })} label="Baju" />
+            <Colors list={COLORS} value={doll.outfitColor} onPick={(outfitColor) => set({ outfitColor })} label="Baju" />
+            <h3>Warna rok, celana, atau kaos dalam</h3>
+            <Colors list={COLORS} value={doll.bottomColor} onPick={(bottomColor) => set({ bottomColor })} label="Warna kedua" />
             <h3>Corak</h3>
             <Styles field="pattern" options={PATTERNS} zoom="full" />
           </>
@@ -125,15 +140,27 @@ export default function Builder({ initial, onSave, onBack }: Props) {
             {doll.hat !== "none" && (
               <>
                 <h3>Warna</h3>
-                <Colors list={OUTFIT_COLORS} value={doll.hatColor} onPick={(hatColor) => set({ hatColor })} label="Topi" />
+                <Colors list={COLORS} value={doll.hatColor} onPick={(hatColor) => set({ hatColor })} label="Topi" />
               </>
             )}
           </>
         )}
+        {tab === "aksesori" && (
+          <>
+            <h3>Leher</h3>
+            <Styles field="neck" options={NECKS} zoom="full" />
+            <h3>Punggung</h3>
+            <Styles field="back" options={BACKS} zoom="full" />
+            <h3>Warna aksesori</h3>
+            <Colors list={COLORS} value={doll.accentColor} onPick={(accentColor) => set({ accentColor })} label="Aksesori" />
+          </>
+        )}
         {tab === "sepatu" && (
           <>
+            <h3>Model</h3>
+            <Styles field="shoes" options={SHOES} zoom="full" />
             <h3>Warna sepatu</h3>
-            <Colors list={SHOES} value={doll.shoeColor} onPick={(shoeColor) => set({ shoeColor })} label="Sepatu" />
+            <Colors list={SHOE_COLORS} value={doll.shoeColor} onPick={(shoeColor) => set({ shoeColor })} label="Sepatu" />
           </>
         )}
       </section>
