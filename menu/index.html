@@ -60,6 +60,12 @@
     <span class="desc">Campur ramuan, hidupkan gambar</span>
     <span class="score" id="lab"></span>
   </a>
+  <a href="/dunia-boneka/" style="background:#ffe9f1">
+    <span class="icon">🧸</span>
+    <span class="name">Dunia Boneka</span>
+    <span class="desc">Buat boneka, tata ruangan</span>
+    <span class="score" id="boneka"></span>
+  </a>
   </div>
 </main>
 <script>
@@ -76,6 +82,9 @@
     document.getElementById("balon").textContent = `⭐ ${balon} / 27`;
     const lab = Object.values(read("lab-warna-bintang", {})).reduce((a, b) => a + b, 0);
     document.getElementById("lab").textContent = `⭐ ${lab} / 27`;
+    const dolls = read("dunia-boneka-kotak", []).length;
+    const missions = Object.values(read("dunia-boneka-misi", {})).reduce((a, b) => a + b, 0);
+    document.getElementById("boneka").textContent = `🧍 ${dolls} · ⭐ ${missions} / 27`;
     document.getElementById("hewan").textContent = `🐾 ${read("kuas-ajaib-selesai", []).length} / 9`;
   });
 </script>
