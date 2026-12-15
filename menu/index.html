@@ -7,49 +7,60 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: #eaf4ff; color: #27304a; font-family: ui-rounded, "Nunito", "Comic Sans MS", system-ui, sans-serif; }
-  main { max-width: 560px; min-height: 100dvh; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; justify-content: center; gap: 20px; text-align: center; }
-  h1 { font-size: 2rem; }
-  a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 22px 16px; border: 4px solid #27304a; border-radius: 26px; box-shadow: 0 7px 0 #27304a; color: inherit; text-decoration: none; transition: transform .1s, box-shadow .1s; }
-  a:active { transform: translateY(5px); box-shadow: 0 2px 0 #27304a; }
-  a:focus-visible { outline: 4px solid #3b82f6; outline-offset: 4px; }
-  .icon { font-size: 4rem; }
-  .name { font-size: 1.6rem; font-weight: 800; }
-  .score { font-weight: 700; margin-top: 6px; }
+  main { max-width: 720px; min-height: 100dvh; margin: 0 auto; padding: 16px 14px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+  h1 { font-size: clamp(1.3rem, 4.5vw, 1.8rem); text-align: center; }
+  .games { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  /* Jumlah game ganjil: yang terakhir di tengah. */
+  .games a:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 6px); }
+  a { display: grid; grid-template-columns: auto 1fr; grid-template-rows: repeat(3, auto); column-gap: 12px; align-items: center; padding: 10px 14px; border: 3px solid #27304a; border-radius: 18px; box-shadow: 0 5px 0 #27304a; color: inherit; text-decoration: none; transition: transform .1s, box-shadow .1s; }
+  a:active { transform: translateY(4px); box-shadow: 0 1px 0 #27304a; }
+  a:focus-visible { outline: 4px solid #3b82f6; outline-offset: 3px; }
+  .icon { grid-row: 1 / 4; font-size: 2.4rem; line-height: 1; }
+  .name { font-size: 1.1rem; font-weight: 800; }
+  .desc { font-size: 0.85rem; }
+  .score { font-size: 0.85rem; font-weight: 700; }
+  /* HP: satu kolom, kartu tetap pendek. */
+  @media (max-width: 480px) {
+    .games { grid-template-columns: 1fr; gap: 10px; }
+    .games a:last-child:nth-child(odd) { width: auto; justify-self: stretch; }
+  }
 </style>
 </head>
 <body>
 <main>
   <h1>🌈 Taman Bermain Warna</h1>
+  <div class="games">
   <a href="/warna-ceria/" style="background:#fff3d6">
     <span class="icon">🎨</span>
     <span class="name">Warna Ceria</span>
-    <span>Warnai sesuai nomor</span>
+    <span class="desc">Warnai sesuai nomor</span>
     <span class="score" id="bintang"></span>
   </a>
   <a href="/kuas-ajaib/" style="background:#e4f7ee">
     <span class="icon">🖌️</span>
     <span class="name">Kuas Ajaib</span>
-    <span>Gosok dan bangunkan hewan</span>
+    <span class="desc">Gosok dan bangunkan hewan</span>
     <span class="score" id="hewan"></span>
   </a>
   <a href="/roket-hitung/" style="background:#ece9ff">
     <span class="icon">🚀</span>
     <span class="name">Roket Hitung</span>
-    <span>Mewarnai sambil berhitung</span>
+    <span class="desc">Mewarnai sambil berhitung</span>
     <span class="score" id="roket"></span>
   </a>
   <a href="/balon-huruf/" style="background:#dff1ff">
     <span class="icon">🎈</span>
     <span class="name">Balon Huruf</span>
-    <span>Pecahkan balon, susun kata</span>
+    <span class="desc">Pecahkan balon, susun kata</span>
     <span class="score" id="balon"></span>
   </a>
   <a href="/lab-warna/" style="background:#f3e8ff">
     <span class="icon">🧪</span>
     <span class="name">Lab Warna</span>
-    <span>Campur ramuan, hidupkan gambar</span>
+    <span class="desc">Campur ramuan, hidupkan gambar</span>
     <span class="score" id="lab"></span>
   </a>
+  </div>
 </main>
 <script>
   function read(key, fallback) {
