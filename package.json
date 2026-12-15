@@ -1,8 +1,10 @@
 {
   "name": "games",
   "private": true,
+  "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "start": "node build.mjs && python3 -m http.server 3002 --directory dist"
+    "serve": "node --disable-warning=ExperimentalWarning server/server.ts",
+    "start": "node build.mjs && node --disable-warning=ExperimentalWarning server/server.ts"
   }
 }

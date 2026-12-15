@@ -15,7 +15,7 @@ Tiap game punya 9 level. Dibuat dengan Next.js dan TypeScript.
 
 ## Menjalankan
 
-Butuh Node.js dan Python 3.
+Butuh Node.js 22.18 atau lebih baru.
 
 ```bash
 # sekali saja: pasang dependensi tiap game
@@ -26,3 +26,14 @@ npm start
 ```
 
 Hasil build statis ada di folder `dist/`.
+
+## Penyimpanan
+
+Boneka, bintang, dan pengaturan suara disimpan di database SQLite `data/game.db`
+(dibuat otomatis, tidak ikut ke Git). Server kecil di `server/server.ts` menyajikan
+game sekaligus menyimpan data, jadi data tetap ada walau peramban dibersihkan dan
+sama di `localhost` maupun `127.0.0.1`. Data lama di peramban diunggah otomatis
+sekali saat pertama dibuka. Jika server tidak tersedia, game memakai
+`localStorage` seperti biasa. Cadangan cukup menyalin file `data/game.db`.
+
+Setelah `npm run build`, server saja bisa dijalankan dengan `npm run serve`.
