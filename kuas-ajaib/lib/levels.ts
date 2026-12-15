@@ -2,12 +2,12 @@ import { circle, cloud, ellipse, poly, rect, star } from "./shapes";
 import type { ColorName } from "./colors";
 import type { Level, Region } from "./types";
 
-const r = (color: ColorName, d: string): Region => ({ color, d });
+export const r = (color: ColorName, d: string): Region => ({ color, d });
 
-const sky = (color: ColorName = "birumuda") => r(color, rect(0, 0, 400, 400));
-const ground = (color: ColorName, y = 330) =>
+export const sky = (color: ColorName = "birumuda") => r(color, rect(0, 0, 400, 400));
+export const ground = (color: ColorName, y = 330) =>
   r(color, `M0 ${y}Q100 ${y - 22} 200 ${y}T400 ${y}V400H0Z`);
-const sun = (x: number, y: number, color: ColorName = "kuning") => r(color, circle(x, y, 34));
+export const sun = (x: number, y: number, color: ColorName = "kuning") => r(color, circle(x, y, 34));
 
 const duck = (x: number, y: number): Region[] => [
   r("kuning", ellipse(x, y, 52, 32)),
@@ -16,7 +16,7 @@ const duck = (x: number, y: number): Region[] => [
   r("oranye", ellipse(x + 12, y - 2, 25, 17)),
 ];
 
-const fish = (x: number, y: number, color: ColorName): Region[] => [
+export const fish = (x: number, y: number, color: ColorName): Region[] => [
   r(color, poly([x + 20, y], [x + 46, y - 19], [x + 46, y + 19])),
   r(color, ellipse(x, y, 29, 19)),
 ];
