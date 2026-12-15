@@ -149,3 +149,12 @@ h3 { font-size: 1rem; margin: 8px 0 4px; }
 .style .doll-svg { height: 72px; }
 .styles { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
 .style .doll-svg { height: 100px; }
+
+/* Boneka tetap terlihat saat menggulir pilihan. */
+.stage { position: sticky; top: 0; z-index: 5; padding: 8px 0; background: #ffe9f1; box-shadow: 0 6px 8px -6px rgba(39, 48, 74, 0.35); }
+.preview { max-width: 150px; padding: 4px; }
+.preview .doll-svg { height: 190px; }
+@media (max-width: 480px) {
+  .preview { max-width: 110px; }
+  .preview .doll-svg { height: 140px; }
+}
