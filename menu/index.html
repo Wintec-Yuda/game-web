@@ -67,6 +67,12 @@
     <span class="desc">Buat boneka, tata ruangan</span>
     <span class="score" id="boneka"></span>
   </a>
+  <a href="/capit-boneka/" style="background:#fff0c9">
+    <span class="icon">🕹️</span>
+    <span class="name">Capit Ajaib</span>
+    <span class="desc">Capit boneka kejutan</span>
+    <span class="score" id="capit"></span>
+  </a>
   </div>
 </main>
 <script>
@@ -86,6 +92,8 @@
     const dolls = read("dunia-boneka-kotak", []).length;
     const missions = Object.values(read("dunia-boneka-misi", {})).reduce((a, b) => a + b, 0);
     document.getElementById("boneka").textContent = `🧍 ${dolls} · ⭐ ${missions} / 27`;
+    const capit = Object.values(read("capit-boneka-bintang", {})).reduce((a, b) => a + b, 0);
+    document.getElementById("capit").textContent = `📖 ${read("capit-boneka-album", []).length} · ⭐ ${capit} / 27`;
     document.getElementById("hewan").textContent = `🐾 ${read("kuas-ajaib-selesai", []).length} / 18`;
   });
 </script>

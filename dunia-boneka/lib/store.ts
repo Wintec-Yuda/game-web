@@ -2,7 +2,7 @@ import { normalize, type Doll } from "./doll";
 
 const DOLLS = "dunia-boneka-kotak";
 const STARS = "dunia-boneka-misi";
-export const MAX_DOLLS = 12;
+export const MAX_DOLLS = 24;
 
 function read<T>(key: string, fallback: T): T {
   try {

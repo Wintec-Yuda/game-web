@@ -10,6 +10,7 @@ Kumpulan game web untuk anak-anak (sekitar 5–7 tahun), berbahasa Indonesia.
 | Balon Huruf | Pecahkan balon huruf untuk menyusun kata |
 | Lab Warna | Campur warna di kuali lalu hidupkan gambar |
 | Dunia Boneka | Buat boneka, lalu tata ruang pesta dan dapur |
+| Capit Ajaib | Mesin capit boneka kejutan, hadiah masuk ke Kotak Boneka |
 
 Tiap game punya 9 level (Warna Ceria dan Kuas Ajaib punya 2 Level, 18 gambar). Dibuat dengan Next.js dan TypeScript.
 
@@ -19,7 +20,7 @@ Butuh Node.js 22.18 atau lebih baru.
 
 ```bash
 # sekali saja: pasang dependensi tiap game
-for g in warna-ceria kuas-ajaib roket-hitung balon-huruf lab-warna dunia-boneka; do npm install --prefix "$g"; done
+for g in warna-ceria kuas-ajaib roket-hitung balon-huruf lab-warna dunia-boneka capit-boneka; do npm install --prefix "$g"; done
 
 # build semua game dan jalankan di http://localhost:3002
 npm start
