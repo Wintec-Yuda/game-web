@@ -107,3 +107,8 @@ section h2 { margin-bottom: 8px; font-size: 1.1rem; }
   .alive, .region.wrong { animation-duration: 0.01s; }
 }
 .home { align-self: flex-start; color: inherit; text-decoration: none; }
+
+.worlds { display: flex; gap: 8px; justify-content: center; }
+.world { padding: 8px 16px; background: #fff; border: 3px solid #27304a; border-radius: 999px; font-weight: 800; font-size: 1rem; }
+.world.on { background: #fde047; }
+.world small { font-weight: 700; margin-left: 4px; }

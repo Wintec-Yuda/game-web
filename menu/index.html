@@ -76,7 +76,7 @@
   // Diperbarui juga saat kembali lewat tombol "back" browser.
   addEventListener("pageshow", () => {
     const stars = Object.values(read("warna-ceria-bintang", {})).reduce((a, b) => a + b, 0);
-    document.getElementById("bintang").textContent = `⭐ ${stars} / 27`;
+    document.getElementById("bintang").textContent = `⭐ ${stars} / 54`;
     const roket = Object.values(read("roket-hitung-bintang", {})).reduce((a, b) => a + b, 0);
     document.getElementById("roket").textContent = `⭐ ${roket} / 27`;
     const balon = Object.values(read("balon-huruf-bintang", {})).reduce((a, b) => a + b, 0);

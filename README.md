@@ -11,7 +11,7 @@ Kumpulan game web untuk anak-anak (sekitar 5–7 tahun), berbahasa Indonesia.
 | Lab Warna | Campur warna di kuali lalu hidupkan gambar |
 | Dunia Boneka | Buat boneka, lalu tata ruang pesta dan dapur |
 
-Tiap game punya 9 level (Kuas Ajaib punya 2 Level, 18 gambar). Dibuat dengan Next.js dan TypeScript.
+Tiap game punya 9 level (Warna Ceria dan Kuas Ajaib punya 2 Level, 18 gambar). Dibuat dengan Next.js dan TypeScript.
 
 ## Menjalankan
 
