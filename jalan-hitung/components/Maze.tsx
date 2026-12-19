@@ -48,8 +48,16 @@ function candidates(m: MazeData, at: number): Move[] {
   return list;
 }
 
+interface Trail {
+  /** Berapa kali tiap ruangan sudah dikunjungi. */
+  counts: Map<number, number>;
+  prev: number;
+  /** Berapa langkah berturut-turut hanya ke ruangan lama. */
+  stale: number;
+}
+
 /** Arah dipilih acak oleh game, tetapi lebih sering ke ruangan baru atau yang mendekati FINISH. */
-function pickMove(m: MazeData, at: number, seen: Set<number>): Move | null {
+function pickMove(m: MazeData, at: number, trail: Trail): Move | null {
   const dist = new Array<number>(m.w * m.h).fill(-1);
   dist[m.finish] = 0;
   const queue = [m.finish];
@@ -59,11 +67,18 @@ function pickMove(m: MazeData, at: number, seen: Set<number>): Move | null {
       queue.push(b);
     }
   const list = candidates(m, at);
+  const closer = (c: Move) => c.via === "pintu" && dist[c.to] >= 0 && dist[c.to] < dist[at];
+  // Kalau sudah lama berputar di ruangan lama, langsung arahkan mendekati FINISH.
+  if (trail.stale >= 4) {
+    const toward = list.filter(closer);
+    if (toward.length) return toward[Math.floor(Math.random() * toward.length)];
+  }
   const weights = list.map((c) => {
-    let wgt = 1;
-    if (!seen.has(c.to)) wgt += 2;
+    const seenCount = trail.counts.get(c.to) ?? 0;
+    let wgt = seenCount === 0 ? 5 : 1 / (1 + seenCount);
+    if (closer(c)) wgt += 2;
     if (c.via === "tangga") wgt += 2;
-    if (c.via === "pintu" && dist[c.to] >= 0 && dist[c.to] < dist[at]) wgt += 3;
+    if (c.to === trail.prev && list.length > 1) wgt *= 0.15;
     return wgt;
   });
   let r = Math.random() * weights.reduce((a, b) => a + b, 0);
@@ -92,7 +107,8 @@ export default function MazeGame({ world, index, global, hasNext, onFinish, onNe
     setMistakes(mistakes.current);
   };
   const [steps, setSteps] = useState(resume?.steps ?? 0);
-  const [pending, setPending] = useState<Move | null>(() => pickMove(maze, resume?.pos ?? maze.start, new Set(resume?.visited ?? [maze.start])));
+  const trail = useRef<Trail>({ counts: new Map((resume?.visited ?? [maze.start]).map((v) => [v, 1])), prev: -1, stale: 0 });
+  const [pending, setPending] = useState<Move | null>(() => pickMove(maze, resume?.pos ?? maze.start, trail.current));
   const [locked, setLocked] = useState(false);
   const [disabled, setDisabled] = useState<number[]>([]);
   const [tries, setTries] = useState(0);
@@ -145,9 +161,13 @@ export default function MazeGame({ world, index, global, hasNext, onFinish, onNe
         move.via === "tangga" ? "Hore, naik tangga! 🪜" : move.via === "ular" ? "Ssss! Kamu melorot lewat ular 🐍. Hitung lagi dari sini." : coin ? "Dapat koin bintang! ⭐" : "Bagus! Ayo soal berikutnya.",
       );
       saveMaze(global, { seed, pos: move.to, visited: nextVisited, coins: nextCoins, mistakes: nextMistakes, steps: nextSteps });
-      setPending(pickMove(maze, move.to, new Set(nextVisited)));
+      const t = trail.current;
+      t.stale = t.counts.has(move.to) ? t.stale + 1 : 0;
+      t.counts.set(move.to, (t.counts.get(move.to) ?? 0) + 1);
+      t.prev = pos;
+      setPending(pickMove(maze, move.to, t));
     },
-    [collected, global, maze, onFinish, seen, seed, steps, visited],
+    [collected, global, maze, onFinish, pos, seen, seed, steps, visited],
   );
 
   async function answer(i: number) {
@@ -184,7 +204,8 @@ export default function MazeGame({ world, index, global, hasNext, onFinish, onNe
     mistakes.current = 0;
     setMistakes(0);
     setSteps(0);
-    setPending(pickMove(fresh, fresh.start, new Set([fresh.start])));
+    trail.current = { counts: new Map([[fresh.start, 1]]), prev: -1, stale: 0 };
+    setPending(pickMove(fresh, fresh.start, trail.current));
     setLocked(false);
     setDisabled([]);
     setTries(0);
