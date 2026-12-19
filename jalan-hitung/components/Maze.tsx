@@ -32,9 +32,47 @@ interface Move {
 const CELL = 76;
 const PAD = 14;
 const ARROW: Record<Dir, string> = { up: "⬆️", down: "⬇️", left: "⬅️", right: "➡️", special: "" };
-const KEY_DIR: Record<string, Dir> = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
+const VIA_TEXT = { pintu: "Pintu", tangga: "Tangga 🪜", ular: "Ular 🐍" } as const;
 const opText = (op: number) => `${op > 0 ? "+" : "−"}${Math.abs(op)}`;
 const starsFor = (mistakes: number) => (mistakes <= 2 ? 3 : mistakes <= 5 ? 2 : 1);
+
+/** Semua langkah dari satu ruangan: pintu ke tetangga, ditambah tangga atau ular bila ada. */
+function candidates(m: MazeData, at: number): Move[] {
+  const list: Move[] = m.open[at].map((to) => ({
+    to,
+    dir: to === at - m.w ? "up" : to === at + m.w ? "down" : to === at - 1 ? "left" : "right",
+    op: m.p[to] - m.p[at],
+    via: "pintu" as const,
+  }));
+  for (const s of m.special) if (s.from === at) list.push({ to: s.to, dir: "special", op: m.p[s.to] - m.p[at], via: s.kind });
+  return list;
+}
+
+/** Arah dipilih acak oleh game, tetapi lebih sering ke ruangan baru atau yang mendekati FINISH. */
+function pickMove(m: MazeData, at: number, seen: Set<number>): Move | null {
+  const dist = new Array<number>(m.w * m.h).fill(-1);
+  dist[m.finish] = 0;
+  const queue = [m.finish];
+  for (let q = 0; q < queue.length; q++)
+    for (const b of m.open[queue[q]]) if (dist[b] < 0) {
+      dist[b] = dist[queue[q]] + 1;
+      queue.push(b);
+    }
+  const list = candidates(m, at);
+  const weights = list.map((c) => {
+    let wgt = 1;
+    if (!seen.has(c.to)) wgt += 2;
+    if (c.via === "tangga") wgt += 2;
+    if (c.via === "pintu" && dist[c.to] >= 0 && dist[c.to] < dist[at]) wgt += 3;
+    return wgt;
+  });
+  let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < list.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return list[i];
+  }
+  return list[list.length - 1] ?? null;
+}
 
 export default function MazeGame({ world, index, global, hasNext, onFinish, onNext, onBack }: Props) {
   const theme = WORLDS[world];
@@ -54,10 +92,11 @@ export default function MazeGame({ world, index, global, hasNext, onFinish, onNe
     setMistakes(mistakes.current);
   };
   const [steps, setSteps] = useState(resume?.steps ?? 0);
-  const [pending, setPending] = useState<Move | null>(null);
+  const [pending, setPending] = useState<Move | null>(() => pickMove(maze, resume?.pos ?? maze.start, new Set(resume?.visited ?? [maze.start])));
+  const [locked, setLocked] = useState(false);
   const [disabled, setDisabled] = useState<number[]>([]);
   const [tries, setTries] = useState(0);
-  const [msg, setMsg] = useState(resume ? "Selamat datang kembali! Lanjutkan petualanganmu." : "Pilih pintu untuk mulai berjalan!");
+  const [msg, setMsg] = useState(resume ? "Selamat datang kembali! Jawab soalnya untuk lanjut." : "Jawab soalnya untuk melangkah!");
   const [done, setDone] = useState<number | null>(null);
   const alive = useRef(true);
 
@@ -75,17 +114,6 @@ export default function MazeGame({ world, index, global, hasNext, onFinish, onNe
   const seen = useMemo(() => new Set(visited), [visited]);
   const visible = (i: number) => seen.has(i) || open[i].some((j) => seen.has(j));
 
-  const moves: Move[] = useMemo(() => {
-    const list: Move[] = open[pos].map((to) => ({
-      to,
-      dir: to === pos - w ? "up" : to === pos + w ? "down" : to === pos - 1 ? "left" : "right",
-      op: p[to] - p[pos],
-      via: "pintu" as const,
-    }));
-    for (const s of maze.special) if (s.from === pos) list.push({ to: s.to, dir: "special", op: p[s.to] - p[pos], via: s.kind });
-    return list;
-  }, [maze, open, p, pos, w]);
-
   const options = useMemo(() => (pending ? numberOptions(p[pending.to], level.spec.max) : []), [pending, p, level.spec.max]);
 
   const go = useCallback(
@@ -99,9 +127,9 @@ export default function MazeGame({ world, index, global, hasNext, onFinish, onNe
       setVisited(nextVisited);
       setCollected(nextCoins);
       setSteps(nextSteps);
-      setPending(null);
       setDisabled([]);
       setTries(0);
+      setLocked(false);
       if (coin) play("langka");
       else play(move.op > 0 ? "tambah" : "kurang");
       if (move.to === maze.finish) {
@@ -109,28 +137,21 @@ export default function MazeGame({ world, index, global, hasNext, onFinish, onNe
         clearMaze(global);
         onFinish(s);
         play("menang");
+        setPending(null);
         setDone(s);
         return;
       }
       setMsg(
-        move.via === "tangga" ? "Hore, naik tangga! 🪜" : move.via === "ular" ? "Ssss! Kamu melorot lewat ular 🐍. Hitung lagi dari sini." : coin ? "Dapat koin bintang! ⭐" : "Bagus! Pilih pintu berikutnya.",
+        move.via === "tangga" ? "Hore, naik tangga! 🪜" : move.via === "ular" ? "Ssss! Kamu melorot lewat ular 🐍. Hitung lagi dari sini." : coin ? "Dapat koin bintang! ⭐" : "Bagus! Ayo soal berikutnya.",
       );
       saveMaze(global, { seed, pos: move.to, visited: nextVisited, coins: nextCoins, mistakes: nextMistakes, steps: nextSteps });
+      setPending(pickMove(maze, move.to, new Set(nextVisited)));
     },
     [collected, global, maze, onFinish, seen, seed, steps, visited],
   );
 
-  function choose(move: Move) {
-    if (pending || done !== null) return;
-    play("pilih");
-    setPending(move);
-    setDisabled([]);
-    setTries(0);
-    setMsg(`Dari ${cur} ${opText(move.op)}. Berapa hasilnya?`);
-  }
-
   async function answer(i: number) {
-    if (!pending || disabled.includes(i)) return;
+    if (!pending || locked || disabled.includes(i)) return;
     play("pilih");
     if (options[i].ok) {
       go(pending);
@@ -148,7 +169,7 @@ export default function MazeGame({ world, index, global, hasNext, onFinish, onNe
     const move = pending;
     addMistake();
     setMsg(`Jawabannya ${p[move.to]}. Kita jalan terus, ya!`);
-    setPending(null);
+    setLocked(true);
     setTimeout(() => alive.current && go(move), 1200);
   }
 
@@ -163,28 +184,19 @@ export default function MazeGame({ world, index, global, hasNext, onFinish, onNe
     mistakes.current = 0;
     setMistakes(0);
     setSteps(0);
-    setPending(null);
+    setPending(pickMove(fresh, fresh.start, new Set([fresh.start])));
+    setLocked(false);
     setDisabled([]);
     setTries(0);
     setDone(null);
-    setMsg("Labirin baru! Pilih pintu untuk mulai berjalan.");
+    setMsg("Labirin baru! Jawab soalnya untuk melangkah.");
   }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (done !== null) return;
-      if (pending) {
-        if (e.key === "Escape") setPending(null);
-        const n = Number(e.key);
-        if (n >= 1 && n <= options.length) answer(n - 1);
-        return;
-      }
-      const dir = KEY_DIR[e.key];
-      const move = dir && moves.find((m) => m.dir === dir);
-      if (move) {
-        e.preventDefault();
-        choose(move);
-      }
+      if (done !== null || !pending) return;
+      const n = Number(e.key);
+      if (n >= 1 && n <= options.length) answer(n - 1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -222,14 +234,14 @@ export default function MazeGame({ world, index, global, hasNext, onFinish, onNe
             const isVisible = visible(i);
             const x = PAD + (i % w) * CELL;
             const y = PAD + Math.floor(i / w) * CELL;
-            const target = pending?.to === i || (!pending && moves.some((m) => m.to === i && m.dir !== "special"));
+            const target = pending?.to === i;
             return (
               <g key={i}>
                 <rect x={x + 2} y={y + 2} width={CELL - 4} height={CELL - 4} rx={10} fill={isVisited ? theme.tile : isVisible ? theme.tile : theme.fog} opacity={isVisited ? 1 : isVisible ? 0.7 : 1} stroke={target ? "#facc15" : "none"} strokeWidth={4} />
-                {isVisited && <text x={x + CELL / 2} y={y + CELL - 12} textAnchor="middle" fontSize={20} fontWeight={900} fill={theme.dark ? "#fff" : "#27304a"}>{p[i]}</text>}
-                {!isVisited && isVisible && <text x={x + CELL / 2} y={y + CELL - 12} textAnchor="middle" fontSize={20} fontWeight={900} fill={theme.dark ? "#c7cbff" : "#7b8499"}>?</text>}
+                {isVisited && <text x={x + CELL / 2} y={i === maze.finish ? y + CELL - 16 : y + CELL / 2 + 12} textAnchor="middle" fontSize={i === maze.finish ? 22 : 32} fontWeight={900} fill={theme.dark ? "#fff" : "#27304a"}>{p[i]}</text>}
+                {!isVisited && isVisible && <text x={x + CELL / 2} y={y + CELL / 2 + 12} textAnchor="middle" fontSize={30} fontWeight={900} fill={theme.dark ? "#c7cbff" : "#7b8499"}>?</text>}
                 {i === maze.start && <text x={x + 12} y={y + 20} fontSize={11} fontWeight={800} fill={ink}>START</text>}
-                {i === maze.finish && <text x={x + CELL / 2} y={y + 42} textAnchor="middle" fontSize={34}>🏁</text>}
+                {i === maze.finish && <text x={x + CELL / 2} y={y + 36} textAnchor="middle" fontSize={28}>🏁</text>}
                 {maze.coins.includes(i) && !collected.includes(i) && isVisible && <text x={x + CELL - 14} y={y + 22} textAnchor="middle" fontSize={16}>⭐</text>}
                 {isVisible && maze.special.filter((s) => s.from === i).map((s) => <text key="s" x={x + 14} y={y + 24} textAnchor="middle" fontSize={18}>{s.kind === "tangga" ? "🪜" : "🐍"}</text>)}
               </g>
@@ -242,19 +254,19 @@ export default function MazeGame({ world, index, global, hasNext, onFinish, onNe
           {maze.special.filter((s) => visible(s.from)).map((s) => (
             <line key={`l${s.from}`} x1={cx(s.from)} y1={cy(s.from)} x2={cx(s.to)} y2={cy(s.to)} stroke={s.kind === "tangga" ? "#16a34a" : "#dc2626"} strokeWidth={4} strokeDasharray="2 8" strokeLinecap="round" opacity={0.7} />
           ))}
-          {!pending &&
-            moves.map((m) => {
-              const bx = m.dir === "special" ? cx(pos) + 24 : (cx(pos) + cx(m.to)) / 2;
-              const by = m.dir === "special" ? cy(pos) - 22 : (cy(pos) + cy(m.to)) / 2;
-              return (
-                <g key={`${m.to}-${m.dir}`} className="door" transform={`translate(${bx} ${by})`} onClick={() => choose(m)} role="button" aria-label={`${m.via} ${opText(m.op)}`} data-move={m.to} data-op={m.op}>
-                  <rect x={-22} y={-12} width={44} height={24} rx={12} fill="#fff" stroke="#27304a" strokeWidth={2.5} />
-                  <text y={6} textAnchor="middle" fontSize={14} fontWeight={900} fill={m.op > 0 ? "#15803d" : "#b91c1c"}>{m.via === "tangga" ? "🪜" : m.via === "ular" ? "🐍" : ""}{opText(m.op)}</text>
-                </g>
-              );
-            })}
-          <g style={{ transform: `translate(${cx(pos)}px, ${cy(pos) - 6}px)`, transition: "transform .5s ease-in-out" }}>
-            <text textAnchor="middle" y={10} fontSize={34} className="bob">{theme.hero}</text>
+          {pending && (() => {
+            const m = pending;
+            const bx = m.dir === "special" ? cx(pos) + 24 : (cx(pos) + cx(m.to)) / 2;
+            const by = m.dir === "special" ? cy(pos) - 22 : (cy(pos) + cy(m.to)) / 2;
+            return (
+              <g className="door" transform={`translate(${bx} ${by})`} data-move={m.to} data-op={m.op} aria-label={`${m.via} ${opText(m.op)}`}>
+                <rect x={-22} y={-12} width={44} height={24} rx={12} fill="#fff" stroke="#27304a" strokeWidth={2.5} />
+                <text y={6} textAnchor="middle" fontSize={14} fontWeight={900} fill={m.op > 0 ? "#15803d" : "#b91c1c"}>{m.via === "tangga" ? "🪜" : m.via === "ular" ? "🐍" : ""}{opText(m.op)}</text>
+              </g>
+            );
+          })()}
+          <g style={{ transform: `translate(${cx(pos)}px, ${cy(pos) - 22}px)`, transition: "transform .5s ease-in-out" }}>
+            <text textAnchor="middle" y={8} fontSize={26} className="bob">{theme.hero}</text>
           </g>
         </svg>
 
@@ -274,27 +286,16 @@ export default function MazeGame({ world, index, global, hasNext, onFinish, onNe
             </div>
           </div>
 
-          {pending ? (
+          {pending && (
             <>
+              <p className="gate-info">{pending.dir === "special" ? VIA_TEXT[pending.via] : `${ARROW[pending.dir]} ${VIA_TEXT[pending.via]}`}</p>
               <p className="question">{cur} {pending.op > 0 ? "+" : "−"} {Math.abs(pending.op)} = ?</p>
               <div className="opts">
                 {options.map((o, i) => (
-                  <button key={o.label} className="btn opt" disabled={disabled.includes(i)} onClick={() => answer(i)}>{o.label}</button>
+                  <button key={o.label} className="btn opt" disabled={locked || disabled.includes(i)} onClick={() => answer(i)}>{o.label}</button>
                 ))}
               </div>
-              <button className="btn" onClick={() => setPending(null)}>← Pilih pintu lain</button>
-            </>
-          ) : (
-            <>
-              <p className="question">Pilih pintu:</p>
-              <div className="moves">
-                {moves.map((m) => (
-                  <button key={`${m.to}-${m.dir}`} className="btn move" onClick={() => choose(m)}>
-                    {m.via === "pintu" ? ARROW[m.dir] : m.via === "tangga" ? "🪜" : "🐍"} {opText(m.op)}
-                  </button>
-                ))}
-              </div>
-              <p className="small">Klik pintu di papan atau tekan tombol panah di keyboard.</p>
+              <p className="small">Tekan tombol 1, 2, atau 3 di keyboard untuk menjawab.</p>
             </>
           )}
 

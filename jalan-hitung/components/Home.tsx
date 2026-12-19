@@ -27,7 +27,7 @@ export default function Home({ stars, rewards, koleksi, onPick }: Props) {
         <button className={`world-tab${set === 1 ? " on" : ""}`} role="tab" aria-selected={set === 1} onClick={() => setSet(1)}>Level 1</button>
         <button className={`world-tab${set === 2 ? " on" : ""}`} role="tab" aria-selected={set === 2} onClick={() => setSet(2)}>Level 2 · Labirin {unlocked2 ? "" : "🔒"}</button>
       </div>
-      {set === 2 && <p className="small">Papan labirin besar dengan tangga 🪜 dan ular 🐍. Paling nyaman dimainkan di laptop.</p>}
+      {set === 2 && <p className="small">Papan labirin besar dengan tangga 🪜 dan ular 🐍. Game memilih arah, kamu menjawab soalnya. Paling nyaman di laptop.</p>}
       {WORLDS.map((w, wi) => (
         <section key={w.name} className="world" style={{ background: w.bg, color: w.dark ? "#fff" : "#27304a" }}>
           <h2>{w.emoji} {w.name}</h2>
