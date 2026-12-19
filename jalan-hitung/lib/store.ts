@@ -49,3 +49,22 @@ export function claimRoyal(key: number, id: string) {
   write(KOTAK, [...kotak, { ...royalDoll(id), id: `${id}-${Date.now().toString(36)}-${kotak.length}` }]);
   return true;
 }
+
+export interface MazeSave {
+  seed: number;
+  pos: number;
+  visited: number[];
+  coins: number[];
+  mistakes: number;
+  steps: number;
+}
+const mazeKey = (index: number) => `jalan-hitung-labirin-${index}`;
+export const loadMazeSave = (index: number) => read<MazeSave | null>(mazeKey(index), null);
+export const saveMaze = (index: number, save: MazeSave) => write(mazeKey(index), save);
+export const clearMaze = (index: number) => {
+  try {
+    localStorage.removeItem(mazeKey(index));
+  } catch {
+    // Mode privat: tidak ada yang perlu dihapus.
+  }
+};

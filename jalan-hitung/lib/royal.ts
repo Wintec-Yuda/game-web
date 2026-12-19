@@ -54,6 +54,16 @@ export const ROYALS: Royal[] = [
   boy("pangeran-mutiara", "Pangeran Mutiara", { gown: "pangeran", main: "#f8fafc", sub: "#bae6fd", trim: GOLD, gem: "#fff", crown: "kerang", crownColor: "#fbcfe8", cape: "#38bdf8", prop: "pedang", hair: "jambul", hairColor: "#fbbf24", skin: 0 }),
   boy("pangeran-bintang", "Pangeran Bintang", { gown: "pangeran", main: "#1e3a8a", sub: "#1e293b", trim: GOLD, gem: "#fde047", crown: "bintang", crownColor: GOLD, cape: "#312e81", prop: "tongkatBintang", hair: "pendek", hairColor: INKY, skin: 4 }),
   boy("pangeran-naga", "Pangeran Naga", { gown: "pangeran", main: "#b91c1c", sub: INKY, trim: GOLD, gem: "#fde047", crown: "raja", crownColor: GOLD, cape: INKY, prop: "pedang", hair: "keriting", hairColor: INKY, skin: 5 }),
+  girl("peri-hutan", "Peri Hutan", { gown: "tutu", main: "#4ade80", sub: "#86efac", trim: "#fff", gem: "#f472b6", crown: "daun", crownColor: "#16a34a", wings: "#d9f99d", prop: "tongkatBunga", hair: "kepang", hairColor: "#a16207", skin: 2 }),
+  girl("putri-karang", "Putri Karang", { gown: "ekor", main: "#f472b6", sub: "#fb7185", trim: "#fde68a", gem: "#fff", crown: "kerang", crownColor: "#fda4af", prop: "none", hair: "keriting", hairColor: "#7c2d12", skin: 5 }),
+  girl("putri-komet", "Putri Komet", { gown: "besar", main: "#5eead4", sub: "#14b8a6", trim: "#fff", gem: "#fde047", crown: "bintang", crownColor: "#e5e7eb", prop: "tongkatBintang", hair: "ekorkuda", hairColor: "#312e81", skin: 3 }),
+  girl("putri-lotus", "Putri Lotus", { gown: "anggun", main: "#fbcfe8", sub: "#f9a8d4", trim: "#fff", gem: "#ec4899", crown: "bunga", crownColor: "#f9a8d4", prop: "tongkatBunga", hair: "sanggul", hairColor: "#27304a", skin: 0 }),
+  girl("ratu-salju", "Ratu Salju", { gown: "anggun", main: "#e0f2fe", sub: "#7dd3fc", trim: "#e5e7eb", gem: "#38bdf8", crown: "ratu", crownColor: "#e5e7eb", cape: "#38bdf8", prop: "orb", hair: "panjang", hairColor: "#f8fafc", skin: 0 }),
+  girl("ratu-matahari", "Ratu Matahari", { gown: "anggun", main: "#fb923c", sub: "#fdba74", trim: GOLD, gem: "#fff", crown: "ratu", crownColor: GOLD, cape: "#ea580c", prop: "orb", hair: "panjang", hairColor: "#7c2d12", skin: 4 }),
+  boy("raja-hutan", "Raja Hutan", { gown: "raja", main: "#15803d", sub: "#14532d", trim: GOLD, gem: "#f87171", crown: "daun", crownColor: "#22c55e", cape: "#166534", prop: "orb", hair: "keriting", hairColor: "#92400e", skin: 5 }),
+  boy("raja-naga", "Raja Naga", { gown: "raja", main: "#991b1b", sub: "#27304a", trim: GOLD, gem: "#4ade80", crown: "raja", crownColor: GOLD, cape: "#27304a", prop: "pedang", hair: "pendek", hairColor: "#27304a", skin: 1 }),
+  boy("pangeran-awan", "Pangeran Awan", { gown: "pangeran", main: "#bae6fd", sub: "#f8fafc", trim: SILVER, gem: "#38bdf8", crown: "bintang", crownColor: SILVER, cape: "#e0f2fe", prop: "tongkatBintang", hair: "jambul", hairColor: "#e5e7eb", skin: 0 }),
+  boy("pangeran-es", "Pangeran Es", { gown: "pangeran", main: "#38bdf8", sub: "#e0f2fe", trim: SILVER, gem: "#fff", crown: "bulan", crownColor: SILVER, cape: "#0ea5e9", prop: "pedang", hair: "pendek", hairColor: "#bae6fd", skin: 2 }),
 ];
 
 export const ROYAL_IDS = ROYALS.map((r) => r.id);

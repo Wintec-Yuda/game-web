@@ -11,7 +11,7 @@ Kumpulan game web untuk anak-anak (sekitar 5–7 tahun), berbahasa Indonesia.
 | Lab Warna | Campur warna di kuali lalu hidupkan gambar |
 | Dunia Boneka | Buat boneka, lalu tata ruang pesta dan dapur |
 | Capit Ajaib | Mesin capit boneka kejutan, hadiah masuk ke Kotak Boneka |
-| Jalan Hitung | Jalur labirin tambah dan kurang di tiga dunia |
+| Jalan Hitung | Jalur tambah-kurang di tiga dunia, Level 2 berupa papan labirin ular tangga (30 boneka kerajaan sebagai hadiah) |
 
 Tiap game punya 9 level (Warna Ceria dan Kuas Ajaib punya 2 Level, 18 gambar). Dibuat dengan Next.js dan TypeScript.
 

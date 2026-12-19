@@ -3,10 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { delta, gateText, makePuzzle, type Puzzle } from "@/lib/puzzle";
 import { play, startMusic, stopMusic } from "@/lib/sound";
-import { claimRoyal, loadRewards, loadStars, markReward, offerRoyals } from "@/lib/store";
-import { royalDoll, royalOf } from "@/lib/royal";
 import { ROUNDS, starsFor, WORLDS, type Level } from "@/lib/worlds";
-import { DollSvg } from "./DollArt";
+import Finish from "./Finish";
 import SoundButton from "./SoundButton";
 
 interface Props {
@@ -22,7 +20,6 @@ interface Props {
 type Phase = "ask" | "walk" | "after" | "end";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const CONFETTI = ["#ef4444", "#facc15", "#22c55e", "#3b82f6", "#ec4899", "#fb923c"];
 const W = 400;
 const H = 270;
 const BASE_Y = 160;
@@ -47,10 +44,6 @@ export default function Play({ world, level, number, hasNext, onFinish, onNext, 
   const [buntu, setBuntu] = useState(false);
   const [msg, setMsg] = useState("");
   const [stars, setStars] = useState(0);
-  const [queue, setQueue] = useState<number[]>([]);
-  const [choices, setChoices] = useState<string[]>([]);
-  const [got, setGot] = useState<{ id: string; fits: boolean } | null>(null);
-
   useEffect(() => {
     alive.current = true;
     startMusic();
@@ -185,45 +178,8 @@ export default function Play({ world, level, number, hasNext, onFinish, onNext, 
     const s = starsFor(mistakes.current);
     setStars(s);
     onFinish(s);
-    const index = number - 1;
-    const all = loadStars();
-    const done = [0, 1, 2].every((k) => k === index || (all[world * 3 + k] ?? 0) > 0);
-    const full = [0, 1, 2].every((k) => (loadStars()[world * 3 + k] ?? 0) === 3);
-    const owned = loadRewards();
-    const keys: number[] = [];
-    if (done && !owned.includes(world)) keys.push(world);
-    if (full && !owned.includes(world + 10)) keys.push(world + 10);
-    openQueue(keys);
     play("menang");
     setPhase("end");
-  }
-
-  /** Siapkan pilihan hadiah berikutnya; lewati bila koleksi sudah lengkap. */
-  function openQueue(keys: number[]) {
-    let rest = keys;
-    while (rest.length) {
-      const offer = offerRoyals();
-      if (offer.length) {
-        setQueue(rest);
-        setChoices(offer);
-        return;
-      }
-      markReward(rest[0]);
-      rest = rest.slice(1);
-    }
-    setQueue([]);
-    setChoices([]);
-  }
-
-  function choose(id: string) {
-    const fits = claimRoyal(queue[0], id);
-    play("langka");
-    setGot({ id, fits });
-  }
-
-  function afterGot() {
-    setGot(null);
-    openQueue(queue.slice(1));
   }
 
   const gateEmoji = (g: { op: "+" | "-" }) => (g.op === "+" ? theme.plus : theme.minus);
@@ -325,47 +281,7 @@ export default function Play({ world, level, number, hasNext, onFinish, onNext, 
       )}
 
       {phase === "end" && (
-        <div className="overlay" role="dialog">
-          {CONFETTI.concat(CONFETTI).map((color, i) => (
-            <span key={i} className="confetti" style={{ background: color, left: `${(i * 41) % 100}%`, animationDelay: `${(i % 6) * 0.12}s` }} />
-          ))}
-          <div className="card">
-            {!(queue.length > 0 && choices.length > 0) && !got && (
-              <>
-                <p className="big">{"⭐".repeat(stars)}</p>
-                <p className="big">Level selesai!</p>
-              </>
-            )}
-            {queue.length > 0 && choices.length > 0 && !got && (
-              <>
-                <p className="big">🎁 Hadiah {queue[0] >= 10 ? "tambahan" : theme.name}!</p>
-                <p className="small">{queue[0] >= 10 ? "3 bintang di semua level!" : "Tiga level selesai!"} Pilih satu boneka kerajaan:</p>
-                <div className="choices">
-                  {choices.map((id) => (
-                    <button key={id} className="choice" onClick={() => choose(id)} aria-label={royalOf(id)?.title}>
-                      <div className="doll-mid"><DollSvg doll={royalDoll(id)} /></div>
-                      <span>{royalOf(id)?.title}</span>
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-            {got && (
-              <>
-                <p className="big">✨ {royalOf(got.id)?.title} ✨</p>
-                <div className="doll-big"><DollSvg doll={royalDoll(got.id)} /></div>
-                <p className="small">{got.fits ? "Masuk ke Kotak Boneka 🧸 dan Koleksi Kerajaan 👑" : "Masuk ke Koleksi Kerajaan 👑. Kotak Boneka sudah penuh."}</p>
-                <button className="btn primary" onClick={afterGot}>Lanjut ➜</button>
-              </>
-            )}
-            {!(queue.length > 0 && choices.length > 0) && !got && (
-            <div className="actions">
-              <button className="btn" onClick={onBack}>Peta</button>
-              <button className="btn primary" onClick={hasNext ? onNext : onBack}>{hasNext ? "Lanjut ➜" : "Selesai 🎉"}</button>
-            </div>
-            )}
-          </div>
-        </div>
+        <Finish stars={stars} world={world} base={0} keyBase={0} hasNext={hasNext} onBack={onBack} onNext={onNext} />
       )}
     </main>
   );

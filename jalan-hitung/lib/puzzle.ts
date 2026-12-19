@@ -50,7 +50,7 @@ function makeGate(v: number, max: number, ops: Ops, nmax: number): Gate {
   return { op, n: rand(1, Math.max(1, Math.min(nmax, room))) };
 }
 
-function numberOptions(correct: number, max: number) {
+export function numberOptions(correct: number, max: number) {
   const near = shuffle([correct + 1, correct - 1, correct + 2, correct - 2, correct + 3].filter((n) => n >= 0 && n <= max + 3 && n !== correct));
   return shuffle([correct, near[0], near[1]]).map((n) => ({ label: String(n), ok: n === correct }));
 }
