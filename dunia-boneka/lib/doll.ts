@@ -39,6 +39,8 @@ export interface Doll {
   accentColor: string;
   shoes: Shoes;
   shoeColor: string;
+  /** Boneka kerajaan hadiah: gambarnya khusus dan tidak bisa dibuat di pembuat boneka. */
+  royal?: string;
 }
 
 export const SKINS = [
@@ -163,5 +165,6 @@ export function normalize(saved: Omit<Partial<Doll>, "glasses"> & { glasses?: Gl
     accentColor: saved.accentColor ?? "#facc15",
     shoes: saved.shoes ?? "sepatu",
     shoeColor: saved.shoeColor ?? SHOE_COLORS[0],
+    ...(saved.royal ? { royal: saved.royal } : {}),
   };
 }

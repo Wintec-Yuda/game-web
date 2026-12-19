@@ -73,6 +73,12 @@
     <span class="desc">Capit boneka kejutan</span>
     <span class="score" id="capit"></span>
   </a>
+  <a href="/jalan-hitung/" style="background:#e3f6d8">
+    <span class="icon">🧮</span>
+    <span class="name">Jalan Hitung</span>
+    <span class="desc">Tambah dan kurang di jalur</span>
+    <span class="score" id="jalan"></span>
+  </a>
   </div>
 </main>
 <script>
@@ -94,6 +100,8 @@
     document.getElementById("boneka").textContent = `🧍 ${dolls} · ⭐ ${missions} / 27`;
     const capit = Object.values(read("capit-boneka-bintang", {})).reduce((a, b) => a + b, 0);
     document.getElementById("capit").textContent = `📖 ${read("capit-boneka-album", []).length} · ⭐ ${capit} / 27`;
+    const jalan = Object.values(read("jalan-hitung-bintang", {})).reduce((a, b) => a + b, 0);
+    document.getElementById("jalan").textContent = `⭐ ${jalan} / 27`;
     document.getElementById("hewan").textContent = `🐾 ${read("kuas-ajaib-selesai", []).length} / 18`;
   });
 </script>

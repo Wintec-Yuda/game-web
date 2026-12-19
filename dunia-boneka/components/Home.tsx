@@ -29,7 +29,8 @@ export default function Home({ dolls, stars, onNewDoll, onEditDoll, onDeleteDoll
         <div className="box">
           {dolls.map((doll) => (
             <div key={doll.id} className="doll-card">
-              <button className="doll-pick" onClick={() => onEditDoll(doll)} aria-label={`Ubah ${doll.name}`}>
+              <button className="doll-pick" disabled={!!doll.royal} onClick={() => onEditDoll(doll)} aria-label={doll.royal ? doll.name : `Ubah ${doll.name}`}>
+                {doll.royal && <span className="royal-badge" aria-hidden>👑</span>}
                 <DollSvg doll={doll} />
                 <span>{doll.name}</span>
               </button>

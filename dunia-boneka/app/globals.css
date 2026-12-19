@@ -158,3 +158,8 @@ h3 { font-size: 1rem; margin: 8px 0 4px; }
   .preview { max-width: 110px; }
   .preview .doll-svg { height: 140px; }
 }
+
+.kilau { transform-box: fill-box; transform-origin: 50% 50%; animation: kilau 1.6s ease-in-out infinite; }
+@keyframes kilau { 50% { opacity: 0.25; transform: scale(0.6) rotate(25deg); } }
+.doll-pick:disabled { cursor: default; opacity: 1; }
+.royal-badge { position: absolute; top: 2px; left: 4px; font-size: 0.9rem; }

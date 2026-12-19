@@ -1,5 +1,7 @@
 import { useId } from "react";
 import { shade, type Doll } from "@/lib/doll";
+import { royalOf } from "@/lib/royal";
+import { RoyalBack, RoyalBody, RoyalCrown, RoyalProp, RoyalSparkles } from "./RoyalArt";
 
 export type Anim = "idle" | "jump" | "dance" | "wave" | "happy";
 
@@ -545,17 +547,23 @@ export function DollArt({ doll, anim = "idle" }: { doll: Doll; anim?: Anim }) {
   const [sleeveKey, sleeveLen] = SLEEVE[doll.outfit];
   const sleeve = doll[sleeveKey] as string;
   const face = anim === "happy" ? "tertawa" : doll.mouth;
+  const royal = royalOf(doll.royal);
+  const tail = royal?.gown === "ekor";
 
   return (
     <g className={`doll a-${anim}`}>
       <g transform="translate(0,14)">
-        <BackArt doll={doll} />
+        {royal ? <RoyalBack def={royal} /> : <BackArt doll={doll} />}
         <HairBack doll={doll} />
 
         {/* kaki dan sepatu */}
-        <rect x={40} y={120} width={8} height={28} rx={3} fill={doll.skin} {...line} />
-        <rect x={52} y={120} width={8} height={28} rx={3} fill={doll.skin} {...line} />
-        <Shoes doll={doll} />
+        {!tail && (
+          <>
+            <rect x={40} y={120} width={8} height={28} rx={3} fill={doll.skin} {...line} />
+            <rect x={52} y={120} width={8} height={28} rx={3} fill={doll.skin} {...line} />
+            <Shoes doll={doll} />
+          </>
+        )}
 
         {/* lengan */}
         {(["arm-l", "arm-r"] as const).map((cls) => {
@@ -568,11 +576,20 @@ export function DollArt({ doll, anim = "idle" }: { doll: Doll; anim?: Anim }) {
           );
         })}
 
-        <OutfitArt doll={doll} />
-        <PatternArt doll={doll} id={id} />
-        <NeckArt doll={doll} />
-        {doll.back === "ransel" && (
-          <path d="M40 78l-2 20M60 78l2 20" stroke={doll.accentColor} strokeWidth={3} strokeLinecap="round" />
+        {royal ? (
+          <>
+            <RoyalBody def={royal} />
+            <RoyalProp def={royal} skin={doll.skin} />
+          </>
+        ) : (
+          <>
+            <OutfitArt doll={doll} />
+            <PatternArt doll={doll} id={id} />
+            <NeckArt doll={doll} />
+            {doll.back === "ransel" && (
+              <path d="M40 78l-2 20M60 78l2 20" stroke={doll.accentColor} strokeWidth={3} strokeLinecap="round" />
+            )}
+          </>
         )}
 
         {/* kepala */}
@@ -588,7 +605,8 @@ export function DollArt({ doll, anim = "idle" }: { doll: Doll; anim?: Anim }) {
         <GlassesArt type={doll.glasses} />
 
         <HairFront doll={doll} />
-        <HatArt doll={doll} />
+        {royal ? <RoyalCrown def={royal} /> : <HatArt doll={doll} />}
+        {royal && <RoyalSparkles def={royal} />}
         {anim === "happy" && (
           <g fill="#ef4444">
             <path className="heart" d="M16 12c-5-8-11 0 0 9 11-9 5-17 0-9Z" />
