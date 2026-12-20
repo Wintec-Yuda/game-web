@@ -137,7 +137,7 @@ export default function Play({ chapter, number, onBack, onNext }: Props) {
               <p className="hint">{hint ? order.idn : " "}</p>
             </div>
           </div>
-          {!done && <div className="stage"><Stage key={round} kind={chapter.kind} order={order} locked={locked} answer={answer} wear={wear} setWear={setWear} /></div>}
+          {!done && <div className="stage"><Stage key={round} kind={order.kind ?? chapter.kind} order={order} locked={locked} answer={answer} wear={wear} setWear={setWear} /></div>}
         </>
       )}
 

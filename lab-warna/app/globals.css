@@ -120,3 +120,35 @@ section h2 { margin-bottom: 8px; font-size: 1.1rem; }
 @media (prefers-reduced-motion: reduce) {
   .alive, .liquid, .bubble, .markers circle.ready { animation: none; }
 }
+
+/* Level 2: tiga permainan ramuan. */
+.mode { font-weight: 800; }
+.scene { position: relative; width: 100%; height: 230px; border: 3px solid #27304a; border-radius: 18px; overflow: hidden; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.deco { position: absolute; font-size: 2.6rem; }
+.chameleon { width: 250px; position: relative; }
+.bunglon.gagal .chameleon { animation: goyang 0.15s linear infinite; }
+.eagle { position: absolute; top: 4px; left: -70px; font-size: 3rem; }
+.bunglon.sukses .eagle { animation: terbang 2.2s linear; }
+.bunglon.gagal .eagle { left: 62%; animation: mengintai 0.5s ease-in-out infinite alternate; }
+.naga { background: #3f2d52; color: #fff; }
+.dragon { font-size: 4.5rem; animation: goyang 2s ease-in-out infinite; }
+.naga.gagal .dragon { animation: goyang 0.1s linear infinite; }
+.naga.sukses .dragon { animation: loncat 0.5s ease-out 4; }
+.egg { width: 70px; height: 86px; border: 3px solid #fff; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; display: grid; place-items: center; font-size: 2rem; font-weight: 800; }
+.naga.sukses .egg { animation: goyang 0.2s linear infinite; }
+.want { font-size: 1.15rem; position: relative; }
+.kembang { background: #141a33; color: #fff; }
+.sequence { display: flex; gap: 14px; }
+.orb { width: 54px; height: 54px; border-radius: 50%; border: 3px solid #fff; display: grid; place-items: center; font-weight: 800; }
+.orb.now { outline: 4px solid #fde047; }
+.burst { position: absolute; width: 0; height: 0; }
+.burst i { position: absolute; left: -4px; top: -55px; width: 8px; height: 26px; border-radius: 4px; background: currentColor; transform-origin: 4px 55px; animation: ledak 1.1s ease-out infinite; }
+.pour { font-size: 1.2rem; }
+@keyframes goyang { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+@keyframes terbang { to { left: 110%; } }
+@keyframes mengintai { to { top: 20px; } }
+@keyframes loncat { 50% { transform: translateY(-20px); } }
+@keyframes ledak { from { opacity: 0; scale: 0.3; } 30% { opacity: 1; } to { opacity: 0; scale: 1.3; } }
+.worlds { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.world { padding: 8px 18px; background: #fff; border: 3px solid #27304a; border-radius: 999px; font-weight: 800; }
+.world.on { background: #fde047; }

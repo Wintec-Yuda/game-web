@@ -18,7 +18,7 @@ export default function Home({ stars, book, onPick }: Props) {
       <div className="bar">
         {process.env.NEXT_PUBLIC_MENU ? <a className="btn home" href="/">🏠 Menu</a> : <span />}
         <h1 className="title">🍔 Warung Monster</h1>
-        <span className="row"><span className="total">⭐ {total} / 30</span><SoundButton /></span>
+        <span className="row"><span className="total">⭐ {total} / {CHAPTERS.length * 3}</span><SoundButton /></span>
       </div>
 
       <div className="shop">
@@ -35,8 +35,12 @@ export default function Home({ stars, book, onPick }: Props) {
         </div>
       </div>
 
+      {["Musim 1 · Warung Kecil", "Musim 2 · Warung Terkenal"].map((label, season) => (
+        <section key={label} className="season">
+          <h2 className="map-title">{label}</h2>
       <div className="map">
-        {CHAPTERS.map((c, i) => {
+        {CHAPTERS.slice(season * 10, season * 10 + 10).map((c, j) => {
+          const i = season * 10 + j;
           const locked = i > 0 && !stars[i - 1];
           return (
             <button key={c.title} className="card chapter" style={{ background: c.bg }} disabled={locked} onClick={() => onPick(i)}>
@@ -47,6 +51,8 @@ export default function Home({ stars, book, onPick }: Props) {
           );
         })}
       </div>
+        </section>
+      ))}
 
       <section className="book">
         <h2>📒 Buku Kata ({book.length})</h2>

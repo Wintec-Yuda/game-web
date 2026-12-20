@@ -1,6 +1,8 @@
 import { ALL_LEVELS, LEVELS_PER_WORLD, WORLDS } from "@/lib/worlds";
 import SoundButton from "./SoundButton";
 
+const MODES = { senter: "🔦 Senter Malam", mandi: "🧽 Mandi Lumpur", kembar: "🪞 Kuas Kembar" };
+
 interface Props {
   done: number[];
   world: number;
@@ -31,7 +33,7 @@ export default function LevelSelect({ done, world, onWorld, onPick }: Props) {
       </div>
       {(["Mudah", "Sedang", "Sulit"] as const).map((difficulty) => (
         <section key={difficulty}>
-          <h2>{difficulty}</h2>
+          <h2>{difficulty}{levels.some((l) => l.difficulty === difficulty && l.mode) && ` · ${MODES[levels.find((l) => l.difficulty === difficulty)!.mode!]}`}</h2>
           <div className="levels">
             {levels.map((level, n) => {
               if (level.difficulty !== difficulty) return null;
@@ -40,8 +42,8 @@ export default function LevelSelect({ done, world, onWorld, onPick }: Props) {
               const open = i === 0 || finished || done.includes(i - 1);
               return (
                 <button key={level.name} className="level" disabled={!open} onClick={() => onPick(i)}>
-                  <span className="emoji">{open ? level.emoji : "🔒"}</span>
-                  <span>{n + 1}. {level.name}</span>
+                  <span className="emoji">{!open ? "🔒" : level.mode === "senter" && !finished ? "🔦" : level.emoji}</span>
+                  <span>{n + 1}. {level.mode === "senter" && !finished ? "???" : level.name}</span>
                   <span>{finished ? "⭐" : " "}</span>
                 </button>
               );

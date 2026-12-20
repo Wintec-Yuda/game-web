@@ -100,7 +100,7 @@
     const balon = Object.values(read("balon-huruf-bintang", {})).reduce((a, b) => a + b, 0);
     document.getElementById("balon").textContent = `⭐ ${balon} / 27`;
     const lab = Object.values(read("lab-warna-bintang", {})).reduce((a, b) => a + b, 0);
-    document.getElementById("lab").textContent = `⭐ ${lab} / 27`;
+    document.getElementById("lab").textContent = `⭐ ${lab} / 54`;
     const dolls = read("dunia-boneka-kotak", []).length;
     const missions = Object.values(read("dunia-boneka-misi", {})).reduce((a, b) => a + b, 0);
     document.getElementById("boneka").textContent = `🧍 ${dolls} · ⭐ ${missions} / 27`;
@@ -109,8 +109,8 @@
     const jalan = Object.values(read("jalan-hitung-bintang", {})).reduce((a, b) => a + b, 0);
     document.getElementById("jalan").textContent = `⭐ ${jalan} / 54`;
     const warung = Object.values(read("warung-monster-bintang", {})).reduce((a, b) => a + b, 0);
-    document.getElementById("warung").textContent = `⭐ ${warung} / 30`;
-    document.getElementById("hewan").textContent = `🐾 ${read("kuas-ajaib-selesai", []).length} / 18`;
+    document.getElementById("warung").textContent = `⭐ ${warung} / 60`;
+    document.getElementById("hewan").textContent = `🐾 ${read("kuas-ajaib-selesai", []).length} / 27`;
   });
 </script>
 </body>

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Art from "./Art";
 import type { Mood } from "./Monster";
+import { Body, Deliver, Help, Memory, Sequence, Spell, YesNo } from "./Stages2";
 import { ACTIONS, SPOTS, type Choice, type Kind, type Order } from "@/lib/chapters";
 import { speak } from "@/lib/speech";
 import { play } from "@/lib/sound";
@@ -17,7 +18,7 @@ export interface Result {
   feed?: { word: string; color?: string };
 }
 
-interface Props {
+export interface Props {
   order: Order;
   locked: boolean;
   answer: (result: Result) => void;
@@ -310,6 +311,8 @@ function Read({ order, locked, answer }: Props) {
 const STAGES: Record<Kind, (props: Props) => React.ReactNode> = {
   serve: Serve, paint: Paint, count: Tray, find: Find, action: Action,
   dress: Dress, zoo: Zoo, opposite: Opposite, read: Read, feast: Tray,
+  stack: Sequence, weather: Help, body: Body, need: Help, deliver: Deliver,
+  cook: Sequence, memory: Memory, spell: Spell, yesno: YesNo, party: YesNo,
 };
 
 export default function Stage({ kind, ...props }: Props & { kind: Kind }) {

@@ -38,7 +38,12 @@ export default function Game({ level, number, hasNext, onDone, onNext, onBack }:
     layers: Map<ColorName | "all", CanvasPattern>;
     grid: ColorName[];
     painted: boolean[];
+    /** Penutup gelap atau lumpur yang harus digosok hilang. */
+    cover: HTMLCanvasElement | null;
   } | null>(null);
+  const hidden = level.mode === "senter" || level.mode === "mandi";
+  const splats = useRef(0);
+  const [splash, setSplash] = useState(false);
   const stroke = useRef<{ id: number; x: number; y: number; travel: number } | null>(null);
 
   function render() {
@@ -49,6 +54,44 @@ export default function Game({ level, number, hasNext, onDone, onNext, onBack }:
     ctx.drawImage(art.current!.paint, 0, 0);
     ctx.globalCompositeOperation = "multiply";
     ctx.drawImage(art.current!.outline, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+    if (art.current!.cover) ctx.drawImage(art.current!.cover, 0, 0);
+    if (level.mode === "kembar" && !done) {
+      ctx.setLineDash([14, 14]);
+      ctx.strokeStyle = "#27304a88";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(SIZE / 2, 0);
+      ctx.lineTo(SIZE / 2, SIZE);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  /** Gumpalan lumpur: beberapa lingkaran berdekatan. */
+  function blob(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number) {
+    ctx.fillStyle = "#8a5a33";
+    for (let k = 0; k < 7; k++) {
+      ctx.beginPath();
+      ctx.arc(x + Math.cos(k) * radius * 0.6, y + Math.sin(k * 1.7) * radius * 0.6, radius * 0.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function makeCover() {
+    if (!hidden) return null;
+    const [cover, ctx] = makeCanvas();
+    if (level.mode === "senter") {
+      ctx.fillStyle = "#141a33";
+      ctx.fillRect(0, 0, 400, 400);
+      ctx.fillStyle = "#fff8";
+      for (let i = 0; i < 40; i++) ctx.fillRect((i * 97) % 397, (i * 173) % 391, 3, 3);
+    } else {
+      ctx.fillStyle = "#a8744a";
+      ctx.fillRect(0, 0, 400, 400);
+      for (let i = 0; i < 26; i++) blob(ctx, (i * 131) % 400, (i * 89) % 400, 22 + (i % 4) * 6);
+    }
+    return cover;
   }
 
   function setup() {
@@ -59,7 +102,10 @@ export default function Game({ level, number, hasNext, onDone, onNext, onBack }:
       pattern.setTransform(new DOMMatrix().scale(400 / SIZE));
       layers.set(key, pattern);
     }
+    if (hidden) ctx.drawImage(colorLayer(level), 0, 0, 400, 400);
+    splats.current = 0;
     art.current = {
+      cover: makeCover(),
       paint,
       outline: outlineLayer(level, false),
       layers,
@@ -86,6 +132,7 @@ export default function Game({ level, number, hasNext, onDone, onNext, onBack }:
     const ctx = paint.getContext("2d")!;
     ctx.drawImage(colorLayer(level), 0, 0, 400, 400);
     layers.clear();
+    art.current!.cover = null;
     art.current!.outline = outlineLayer(level, true);
     stroke.current = null;
     setDone(true);
@@ -95,16 +142,26 @@ export default function Game({ level, number, hasNext, onDone, onNext, onBack }:
   }
 
   function brush(x0: number, y0: number, x1: number, y1: number) {
-    const { paint, layers, grid, painted } = art.current!;
+    stamp(x0, y0, x1, y1);
+    // Kuas kembar: goresan yang sama muncul di sisi cermin.
+    if (level.mode === "kembar") stamp(400 - x0, y0, 400 - x1, y1);
+    update();
+  }
+
+  function stamp(x0: number, y0: number, x1: number, y1: number) {
+    const { paint, layers, grid, painted, cover } = art.current!;
     const radius = BRUSH[level.difficulty];
-    const ctx = paint.getContext("2d")!;
-    ctx.strokeStyle = layers.get(choosing ? selected : "all")!;
+    const ctx = (cover ?? paint).getContext("2d")!;
+    ctx.save();
+    if (cover) ctx.globalCompositeOperation = "destination-out";
+    ctx.strokeStyle = cover ? "#000" : layers.get(choosing ? selected : "all")!;
     ctx.lineWidth = radius * 2;
     ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(x0, y0);
     ctx.lineTo(x1 + 0.01, y1);
     ctx.stroke();
+    ctx.restore();
 
     // Tandai kotak kecil yang terlewati kuas.
     const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (radius / 2)) || 1;
@@ -120,7 +177,6 @@ export default function Game({ level, number, hasNext, onDone, onNext, onBack }:
         }
       }
     }
-    update();
   }
 
   function update() {
@@ -228,6 +284,28 @@ export default function Game({ level, number, hasNext, onDone, onNext, onBack }:
     if (done) render();
   }, [done]);
 
+  // Burung jahil menjatuhkan lumpur lagi (paling banyak lima kali).
+  useEffect(() => {
+    if (level.mode !== "mandi" || done) return;
+    const timer = setInterval(() => {
+      const { cover, painted } = art.current!;
+      const count = painted.filter(Boolean).length / painted.length;
+      if (!cover || splats.current >= 5 || count < 0.15 || count > 0.75) return;
+      splats.current++;
+      const x = 60 + Math.random() * 280;
+      const y = 60 + Math.random() * 280;
+      blob(cover.getContext("2d")!, x, y, 36);
+      painted.forEach((_, i) => {
+        if (Math.hypot((i % GRID) * CELL - x, Math.floor(i / GRID) * CELL - y) < 40) painted[i] = false;
+      });
+      setSplash(true);
+      setTimeout(() => setSplash(false), 1600);
+      play("salah");
+      render();
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [done]);
+
   function save() {
     const link = document.createElement("a");
     link.download = `kuas-ajaib-${level.name.toLowerCase().replace(/\s+/g, "-")}.png`;
@@ -239,7 +317,7 @@ export default function Game({ level, number, hasNext, onDone, onNext, onBack }:
     <main className="screen">
       <header className="bar">
         <button className="btn" onClick={onBack}>← Level</button>
-        <strong>{number}. {level.name}</strong>
+        <strong>{number}. {level.mode === "senter" && !done ? "???" : level.name}</strong>
         <SoundButton />
       </header>
 
@@ -259,7 +337,7 @@ export default function Game({ level, number, hasNext, onDone, onNext, onBack }:
         width={SIZE}
         height={SIZE}
         className={`picture${done ? " awake" : ""}${choosing ? " small" : ""}`}
-        aria-label={`Gambar ${level.name}. Gosok untuk memunculkan warna.`}
+        aria-label={level.mode === "senter" && !done ? "Gambar rahasia di malam gelap" : `Gambar ${level.name}. Gosok untuk memunculkan warna.`}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
@@ -279,7 +357,12 @@ export default function Game({ level, number, hasNext, onDone, onNext, onBack }:
         </div>
       ) : (
         <>
-          <p className="tip">Ssst… masih tidur. Gosok sampai berwarna!</p>
+          <p className="tip" aria-live="polite">
+            {level.mode === "senter" ? "🔦 Gelap sekali! Gosok dengan senter. Hewan apa yang bersembunyi?"
+              : level.mode === "mandi" ? (splash ? "🐦 Aduh! Burung jahil menjatuhkan lumpur!" : "🧽 Kotor sekali! Gosok lumpurnya sampai bersih.")
+              : level.mode === "kembar" ? "🪞 Kuas kembar! Warnai satu sisi, sisi lain ikut."
+              : "Ssst… masih tidur. Gosok sampai berwarna!"}
+          </p>
           {choosing && (
             <div className="palette">
               {palette.map((color) => (

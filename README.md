@@ -5,14 +5,14 @@ Kumpulan game web untuk anak-anak (sekitar 5–7 tahun), berbahasa Indonesia.
 | Game | Cara main |
 |---|---|
 | Warna Ceria | Mewarnai sesuai nomor |
-| Kuas Ajaib | Gosok gambar untuk membangunkan hewan |
+| Kuas Ajaib | Gosok gambar untuk membangunkan hewan; Level 3 senter malam, mandi lumpur, kuas kembar |
 | Roket Hitung | Mewarnai sambil berhitung tambah dan kurang |
 | Balon Huruf | Pecahkan balon huruf untuk menyusun kata |
-| Lab Warna | Campur warna di kuali lalu hidupkan gambar |
+| Lab Warna | Campur warna di kuali lalu hidupkan gambar; Level 2 bunglon, naga jahil, kembang api ingatan |
 | Dunia Boneka | Buat boneka, lalu tata ruang pesta dan dapur |
 | Capit Ajaib | Mesin capit boneka kejutan, hadiah masuk ke Kotak Boneka |
 | Jalan Hitung | Jalur tambah-kurang di tiga dunia, Level 2 berupa papan labirin ular tangga (30 boneka kerajaan sebagai hadiah) |
-| Warung Monster | Belajar bahasa Inggris: 10 chapter melayani monster, dengan suara, animasi, dan Buku Kata |
+| Warung Monster | Belajar bahasa Inggris: 20 chapter (2 musim) melayani monster, dengan suara, animasi, dan Buku Kata |
 
 Tiap game punya 9 level (Warna Ceria dan Kuas Ajaib punya 2 Level, 18 gambar). Dibuat dengan Next.js dan TypeScript.
 

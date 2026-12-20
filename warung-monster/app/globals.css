@@ -119,3 +119,32 @@ button:focus-visible { outline: 4px solid #3b82f6; outline-offset: 2px; }
 @keyframes rise { to { transform: translate(-50%, -40px); opacity: 0; } }
 .pop { animation: pop 0.35s ease-out; }
 @keyframes pop { from { transform: scale(0.2); } 70% { transform: scale(1.2); } }
+
+/* Chapter 11–20. */
+.slot { display: grid; place-items: center; width: 48px; height: 48px; border: 3px dashed #27304a; border-radius: 12px; font-weight: 800; opacity: 0.6; }
+.slot.letter { font-size: 2rem; opacity: 1; background: #fff; text-transform: uppercase; }
+.weather { position: relative; width: 100%; height: 80px; border: 3px solid #27304a; border-radius: 18px; overflow: hidden; background: #bae6fd; }
+.weather.rainy, .weather.night { background: #64748b; }
+.weather.snowy { background: #cbd5e1; }
+.weather span { position: absolute; top: 14px; font-size: 2rem; animation: jatuh 1.6s ease-in-out infinite alternate; }
+@keyframes jatuh { to { transform: translate(14px, 18px); } }
+.body-map { display: block; width: min(100%, 340px); margin: 0 auto; overflow: visible; }
+.body-map .zone { fill: transparent; cursor: pointer; }
+.body-map .zone:hover { fill: #fff6; }
+.body-map.giggle { animation: nope 0.3s ease-in-out 4; }
+.road { position: relative; width: 100%; max-width: 620px; height: 90px; background: #94a3b8; border: 3px solid #27304a; border-radius: 18px; }
+.truck { position: absolute; left: 16px; top: 14px; font-size: 3rem; transition: left 2s ease-in-out; }
+.truck.go-go { left: calc(100% - 140px); }
+.goal { position: absolute; right: 14px; top: 14px; font-size: 3rem; }
+.memory .pick { font-size: 2.2rem; min-height: 96px; }
+.memory .back { background: #fde047; }
+.word-card { font-size: 1.3rem; font-weight: 800; }
+.balloon { width: 66px; height: 80px; border: 3px solid #27304a; border-radius: 50%; background: #f9a8d4; font-size: 2rem; font-weight: 800; text-transform: uppercase; animation: apung 1.6s ease-in-out infinite alternate; }
+.balloon:nth-child(3n+2) { background: #93c5fd; }
+.balloon:nth-child(3n) { background: #fde047; }
+.balloon:disabled { visibility: hidden; }
+@keyframes apung { to { transform: translateY(-12px); } }
+.btn.word.yes { background: #bbf7d0; }
+.btn.word.no { background: #fecaca; }
+.map-title { align-self: flex-start; font-size: 1.1rem; }
+.season { width: 100%; } .season h2 { margin-bottom: 8px; }
