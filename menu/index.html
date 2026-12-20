@@ -79,6 +79,12 @@
     <span class="desc">Tambah dan kurang di jalur</span>
     <span class="score" id="jalan"></span>
   </a>
+  <a href="/warung-monster/" style="background:#ffe4d1">
+    <span class="icon">🍔</span>
+    <span class="name">Warung Monster</span>
+    <span class="desc">Belajar bahasa Inggris</span>
+    <span class="score" id="warung"></span>
+  </a>
   </div>
 </main>
 <script>
@@ -102,6 +108,8 @@
     document.getElementById("capit").textContent = `📖 ${read("capit-boneka-album", []).length} · ⭐ ${capit} / 27`;
     const jalan = Object.values(read("jalan-hitung-bintang", {})).reduce((a, b) => a + b, 0);
     document.getElementById("jalan").textContent = `⭐ ${jalan} / 54`;
+    const warung = Object.values(read("warung-monster-bintang", {})).reduce((a, b) => a + b, 0);
+    document.getElementById("warung").textContent = `⭐ ${warung} / 30`;
     document.getElementById("hewan").textContent = `🐾 ${read("kuas-ajaib-selesai", []).length} / 18`;
   });
 </script>

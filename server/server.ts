@@ -11,7 +11,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const port = Number(process.env.PORT ?? 3002);
 const dist = resolve(process.env.DIST ?? join(root, "dist"));
 const dbPath = resolve(process.env.DB_PATH ?? join(root, "data", "game.db"));
-const KEY = /^(warna-ceria|kuas-ajaib|roket-hitung|balon-huruf|lab-warna|dunia-boneka|capit-boneka|jalan-hitung)-[a-z0-9-]{1,40}$/;
+const KEY = /^(warna-ceria|kuas-ajaib|roket-hitung|balon-huruf|lab-warna|dunia-boneka|capit-boneka|jalan-hitung|warung-monster)-[a-z0-9-]{1,40}$/;
 const MAX_BODY = 1_000_000;
 
 mkdirSync(dirname(dbPath), { recursive: true });
