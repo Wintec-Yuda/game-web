@@ -2,7 +2,7 @@
 import { execSync } from "node:child_process";
 import { cpSync, rmSync } from "node:fs";
 
-const games = ["warna-ceria", "kuas-ajaib", "roket-hitung", "balon-huruf", "lab-warna", "dunia-boneka", "capit-boneka", "jalan-hitung", "warung-monster"];
+const games = ["warna-ceria", "kuas-ajaib", "roket-hitung", "balon-huruf", "lab-warna", "dunia-boneka", "capit-boneka", "jalan-hitung", "warung-monster", "pabrik-angka"];
 
 rmSync("dist", { recursive: true, force: true });
 cpSync("menu", "dist", { recursive: true });

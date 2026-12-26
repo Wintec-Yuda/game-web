@@ -85,6 +85,12 @@
     <span class="desc">Belajar bahasa Inggris</span>
     <span class="score" id="warung"></span>
   </a>
+  <a href="/pabrik-angka/" style="background:#dff3f1">
+    <span class="icon">🏭</span>
+    <span class="name">Pabrik Angka Ajaib</span>
+    <span class="desc">Teka-teki mesin angka</span>
+    <span class="score" id="pabrik"></span>
+  </a>
   </div>
 </main>
 <script>
@@ -110,6 +116,8 @@
     document.getElementById("jalan").textContent = `⭐ ${jalan} / 54`;
     const warung = Object.values(read("warung-monster-bintang", {})).reduce((a, b) => a + b, 0);
     document.getElementById("warung").textContent = `⭐ ${warung} / 60`;
+    const pabrik = Object.values(read("pabrik-angka-bintang", {})).reduce((a, b) => a + b, 0);
+    document.getElementById("pabrik").textContent = `⭐ ${pabrik} / 90`;
     document.getElementById("hewan").textContent = `🐾 ${read("kuas-ajaib-selesai", []).length} / 27`;
   });
 </script>

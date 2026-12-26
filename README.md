@@ -13,6 +13,7 @@ Kumpulan game web untuk anak-anak (sekitar 5–7 tahun), berbahasa Indonesia.
 | Capit Ajaib | Mesin capit boneka kejutan, hadiah masuk ke Kotak Boneka |
 | Jalan Hitung | Jalur tambah-kurang di tiga dunia, Level 2 berupa papan labirin ular tangga (30 boneka kerajaan sebagai hadiah) |
 | Warung Monster | Belajar bahasa Inggris: 20 chapter (2 musim) melayani monster, dengan suara, animasi, dan Buku Kata |
+| Pabrik Angka Ajaib | Teka-teki matematika 3 Level: rakit mesin, bongkar mesin rahasia, gerbang aturan, dan tantangan tanpa akhir |
 
 Tiap game punya 9 level (Warna Ceria dan Kuas Ajaib punya 2 Level, 18 gambar). Dibuat dengan Next.js dan TypeScript.
 
@@ -22,7 +23,7 @@ Butuh Node.js 22.18 atau lebih baru.
 
 ```bash
 # sekali saja: pasang dependensi tiap game
-for g in warna-ceria kuas-ajaib roket-hitung balon-huruf lab-warna dunia-boneka capit-boneka jalan-hitung warung-monster; do npm install --prefix "$g"; done
+for g in warna-ceria kuas-ajaib roket-hitung balon-huruf lab-warna dunia-boneka capit-boneka jalan-hitung warung-monster pabrik-angka; do npm install --prefix "$g"; done
 
 # build semua game dan jalankan di http://localhost:3002
 npm start

@@ -1,7 +1,7 @@
 // Skrip peramban: menyamakan localStorage dengan database di server.
 // Berjalan sinkron di <head> supaya data sudah siap sebelum game membacanya.
 (() => {
-  const MINE = /^(warna-ceria|kuas-ajaib|roket-hitung|balon-huruf|lab-warna|dunia-boneka|capit-boneka|jalan-hitung|warung-monster)-/;
+  const MINE = /^(warna-ceria|kuas-ajaib|roket-hitung|balon-huruf|lab-warna|dunia-boneka|capit-boneka|jalan-hitung|warung-monster|pabrik-angka)-/;
   const store = window.localStorage;
   const setItem = Storage.prototype.setItem;
   const removeItem = Storage.prototype.removeItem;
